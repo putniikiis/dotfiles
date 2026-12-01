@@ -1,0 +1,1 @@
+Desktop snapshot. Install with ./install.sh — do not run upstream setup from a foreign clone.

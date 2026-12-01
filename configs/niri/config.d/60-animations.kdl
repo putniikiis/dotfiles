@@ -1,0 +1,57 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// 60 — Animations
+// Scroll-aside layout: view movement is crisp; windows ease in/out softly.
+// Springs stay overdamped (no bounce). Durations stay short.
+// ─────────────────────────────────────────────────────────────────────────────
+
+animations {
+    // Workspace strip — quick settle when changing workspaces.
+    workspace-switch {
+        spring damping-ratio=0.95 stiffness=780 epsilon=0.0001
+    }
+
+    // New window — soft ease-out, not sluggish.
+    window-open {
+        duration-ms 200
+        curve "cubic-bezier" 0.22 1 0.36 1
+    }
+
+    // Close — shorter, decisive.
+    window-close {
+        duration-ms 140
+        curve "cubic-bezier" 0.4 0 1 1
+    }
+
+    // Second window → strip slides aside (most visible motion now).
+    horizontal-view-movement {
+        spring damping-ratio=0.96 stiffness=980 epsilon=0.0001
+    }
+
+    // Column/window drag between slots.
+    window-movement {
+        spring damping-ratio=0.93 stiffness=760 epsilon=0.0001
+    }
+
+    // Manual resize / maximize — responsive, still soft landing.
+    window-resize {
+        spring damping-ratio=0.94 stiffness=880 epsilon=0.0001
+    }
+
+    config-notification-open-close {
+        spring damping-ratio=0.94 stiffness=720 epsilon=0.001
+    }
+
+    screenshot-ui-open {
+        duration-ms 160
+        curve "ease-out-cubic"
+    }
+
+    overview-open-close {
+        spring damping-ratio=0.95 stiffness=820 epsilon=0.0001
+    }
+
+    recent-windows-close {
+        duration-ms 130
+        curve "ease-out-cubic"
+    }
+}

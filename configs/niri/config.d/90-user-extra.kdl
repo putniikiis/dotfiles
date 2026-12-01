@@ -1,0 +1,44 @@
+// Machine overrides (outputs, keyboard, hardware keys).
+
+// Laptop 14″ 2880×1800 @1.6 → logical 1800×1125
+output "eDP-1" {
+    mode "2880x1800@120.003"
+    scale 1.6
+    transform "normal"
+    // Vertically center against taller ARZOPA (1440 − 1125) / 2 ≈ 158
+    position x=0 y=158
+    focus-at-startup
+    variable-refresh-rate
+}
+
+// ARZOPA 27″ 2560×1440 — right of laptop (logical x = 1800)
+output "HDMI-A-1" {
+    mode "2560x1440@120.000"
+    scale 1
+    transform "normal"
+    position x=1800 y=0
+}
+
+environment {
+    GDK_BACKEND null
+}
+
+
+
+spawn-sh-at-startup "test -x \"$HOME/.local/share/muslim-reminder/run.sh\" && \"$HOME/.local/share/muslim-reminder/run.sh\""
+
+binds {
+    Ctrl+Alt+Delete allow-inhibiting=false { spawn "inir" "session" "toggle"; }
+    Mod+Ctrl+P { spawn "inir" "settingsNav" "page" "28"; }
+    Mod+Ctrl+O { spawn-sh "test -x \"$HOME/.local/share/muslim-reminder/trigger.sh\" && \"$HOME/.local/share/muslim-reminder/trigger.sh\""; }
+    XF86KbdBrightnessUp allow-when-locked=true allow-inhibiting=false { spawn "brightnessctl" "-d" "bitland-mifs-wmi::kbd_backlight" "set" "+1"; }
+    XF86KbdBrightnessDown allow-when-locked=true allow-inhibiting=false { spawn "brightnessctl" "-d" "bitland-mifs-wmi::kbd_backlight" "set" "1-"; }
+    XF86Display { spawn "inir" "settingsNav" "page" "15"; }
+    Mod+P { spawn "inir" "settingsNav" "page" "15"; }
+    XF86RFKill allow-when-locked=true allow-inhibiting=false { spawn "rfkill" "toggle" "all"; }
+    XF86TouchpadToggle allow-inhibiting=false { spawn "inir" "settingsNav" "page" "35"; }
+}
+
+switch-events {
+    lid-close { spawn "bash" "-lc" "inir lock prepareSleep; /usr/bin/systemctl suspend -i"; }
+}

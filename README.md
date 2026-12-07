@@ -29,6 +29,8 @@
 
 iNiR itself is **not** vendored here. Install `inir` / `qs` separately (AUR or a git checkout), then apply this repo.
 
+Оформление (тема samurai / aurora, обои, matugen-шаблоны, kdeglobals, Papirus) ставится вместе с `./install.sh`: обои кладутся в `~/.local/share/niri-dots/wallpapers/default.png`, пути прописываются в `inir` config, затем по возможности выполняется `inir theme apply all`.
+
 ---
 
 ## Quick start

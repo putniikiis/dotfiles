@@ -22,3 +22,6 @@ noto-fonts
 noto-fonts-emoji
 fuzzel
 btop
+papirus-icon-theme
+capitaine-cursors
+gnome-themes-extra

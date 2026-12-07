@@ -239,11 +239,20 @@ EOF
 install_configs() {
   [[ -d "$ROOT/configs" ]] || die "missing configs/"
   mkdir -p "$XDG_CONFIG_HOME" "$BIN_DIR" "$STATE_DIR"
+  local share_dir="${XDG_DATA_HOME:-$HOME_DIR/.local/share}/niri-dots"
+  local wall_dir="$share_dir/wallpapers"
+  mkdir -p "$wall_dir"
+
+  # Bundle wallpaper so Material/shell colors have a source image.
+  if [[ -f "$ROOT/media/wallpapers/default.png" ]]; then
+    cp -a "$ROOT/media/wallpapers/default.png" "$wall_dir/default.png"
+    log "wallpaper: $wall_dir/default.png"
+  fi
 
   # Map of package config dirs → ~/.config
   local name
   for name in niri kitty fish qt6ct gtk-3.0 gtk-4.0 fastfetch starship \
-              xdg-desktop-portal environment.d inir alacritty; do
+              xdg-desktop-portal environment.d inir alacritty matugen angelos; do
     if [[ -e "$ROOT/configs/$name" ]]; then
       link_or_copy "$ROOT/configs/$name" "$XDG_CONFIG_HOME/$name"
       rewrite_home_paths "$XDG_CONFIG_HOME/$name"
@@ -251,10 +260,11 @@ install_configs() {
     fi
   done
 
-  for name in mimeapps.list xdg-terminals.list; do
+  for name in mimeapps.list xdg-terminals.list kdeglobals; do
     if [[ -f "$ROOT/configs/$name" ]]; then
       link_or_copy "$ROOT/configs/$name" "$XDG_CONFIG_HOME/$name"
       rewrite_home_paths "$XDG_CONFIG_HOME/$name"
+      log "config: $name"
     fi
   done
 
@@ -264,31 +274,64 @@ install_configs() {
   # Device-specific outputs always regenerated for this machine
   fix_outputs_until_valid
 
-  # Soften absolute wallpaper paths that may not exist on this host
+  # Wire wallpaper placeholders + desk defaults into inir config.
   local inir_json="$XDG_CONFIG_HOME/inir/config.json"
+  local wall_file="$wall_dir/default.png"
   if [[ -f "$inir_json" ]] && command -v python3 >/dev/null; then
-    python3 - "$inir_json" <<'PY'
+    python3 - "$inir_json" "$wall_file" "$wall_dir" <<'PY'
 import json, pathlib, sys
 path = pathlib.Path(sys.argv[1])
+wall = sys.argv[2]
+wall_dir = sys.argv[3]
 data = json.loads(path.read_text())
 state = {"changed": False}
 
 def scrub(obj):
     if isinstance(obj, dict):
         for k, v in list(obj.items()):
-            if k in ("wallpaperPath", "fallback") and isinstance(v, str) and v.startswith("/"):
-                if not pathlib.Path(v).exists():
-                    obj[k] = ""
+            if isinstance(v, str):
+                if v == "__NIRI_DOTS_WALLPAPER__":
+                    obj[k] = wall if pathlib.Path(wall).is_file() else ""
                     state["changed"] = True
-            else:
-                scrub(v)
+                    continue
+                if v == "__NIRI_DOTS_WALLPAPER_DIR__":
+                    obj[k] = wall_dir
+                    state["changed"] = True
+                    continue
+                if k in ("wallpaperPath", "fallback") and v.startswith("/") and not pathlib.Path(v).exists():
+                    obj[k] = wall if pathlib.Path(wall).is_file() else ""
+                    state["changed"] = True
+                    continue
+            scrub(v)
     elif isinstance(obj, list):
         for i in obj:
             scrub(i)
 
 scrub(data)
 
-# Desk defaults: Alacritty only, Launchpad on Win+Space.
+if pathlib.Path(wall).is_file():
+    bg = data.setdefault("background", {})
+    if bg.get("wallpaperPath") != wall:
+        bg["wallpaperPath"] = wall
+        state["changed"] = True
+    bd = bg.setdefault("backdrop", {})
+    bd["wallpaperPath"] = wall
+    bd["useMainWallpaper"] = True
+    bd["hideWallpaper"] = False
+    walls = data.setdefault("wallpapers", {})
+    walls["directory"] = wall_dir
+    wbg = data.setdefault("waffles", {}).setdefault("background", {})
+    wbg["wallpaperPath"] = wall
+    wbg["useMainWallpaper"] = True
+    appearance = data.setdefault("appearance", {})
+    wt = appearance.setdefault("wallpaperTheming", {})
+    wt["enableAppsAndShell"] = True
+    wt["enableTerminal"] = True
+    appearance.setdefault("theme", "samurai")
+    appearance.setdefault("globalStyle", "aurora")
+    appearance.setdefault("desktopLook", "inir")
+    appearance.setdefault("iconTheme", "Papirus-Dark")
+
 apps = data.setdefault("apps", {})
 if apps.get("terminal") != "alacritty":
     apps["terminal"] = "alacritty"
@@ -319,8 +362,9 @@ if new_pinned != pinned:
 
 if state["changed"]:
     path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
-    print("updated inir desk defaults (terminal/wallpaper paths)")
+    print("updated inir desk defaults (wallpaper/theme/terminal)")
 PY
+    log "appearance wired to bundled wallpaper"
   fi
 
   # Launchpad on Mod+Space only; Alacritty TERMINAL; quiet focus-ring.
@@ -369,7 +413,17 @@ PY
       sed -i '/^\[window\]/a opacity = 0.72' "$alacritty"
     fi
   fi
+
+  # Apply shell colors from wallpaper when iNiR is already available.
+  if command -v inir >/dev/null 2>&1 && [[ -f "$wall_file" ]]; then
+    if inir theme apply all >/dev/null 2>&1; then
+      log "theme: applied from bundled wallpaper"
+    else
+      warn "theme apply skipped — open iNiR once, then: inir theme apply all"
+    fi
+  fi
 }
+
 
 # ── modes ────────────────────────────────────────────────────────────────────
 case "$MODE" in

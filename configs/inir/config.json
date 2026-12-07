@@ -364,7 +364,8 @@
         "voidEditor": true,
         "windsurf": true,
         "windsurfNext": true
-      }
+      },
+      "enableGtk": true
     },
     "zzz": {
       "backdrop": {
@@ -421,7 +422,7 @@
       "vignetteEnabled": false,
       "vignetteIntensity": 1,
       "vignetteRadius": 0.7,
-      "wallpaperPath": ""
+      "wallpaperPath": "__NIRI_DOTS_WALLPAPER__"
     },
     "backend": {
       "awww": {
@@ -498,7 +499,7 @@
       "enable": true,
       "type": "random"
     },
-    "wallpaperPath": "",
+    "wallpaperPath": "__NIRI_DOTS_WALLPAPER__",
     "wallpapersByMonitor": [],
     "widgets": {
       "adaptColorsToWallpaperPosition": false,
@@ -2931,7 +2932,7 @@
         "vignetteEnabled": false,
         "vignetteIntensity": 0.5,
         "vignetteRadius": 0.7,
-        "wallpaperPath": ""
+        "wallpaperPath": "__NIRI_DOTS_WALLPAPER__"
       },
       "effects": {
         "blurRadius": 32,
@@ -2967,7 +2968,7 @@
         "type": "crossfade"
       },
       "useMainWallpaper": true,
-      "wallpaperPath": "",
+      "wallpaperPath": "__NIRI_DOTS_WALLPAPER__",
       "widgets": {
         "clock": {
           "colorMode": "adaptive",
@@ -3086,7 +3087,7 @@
     "useSystemFileDialog": false
   },
   "wallpapers": {
-    "directory": ""
+    "directory": "__NIRI_DOTS_WALLPAPER_DIR__"
   },
   "welcomeWizard": {
     "completed": false,

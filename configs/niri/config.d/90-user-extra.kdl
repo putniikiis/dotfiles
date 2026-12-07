@@ -1,6 +1,7 @@
 // Machine overrides (outputs, keyboard, hardware keys).
 
 // Laptop 14″ 2880×1800 @1.6 → logical 1800×1125
+// Per-output layout: keep ~24 physical-px gaps (15 logical × 1.6).
 output "eDP-1" {
     mode "2880x1800@120.003"
     scale 1.6
@@ -9,14 +10,48 @@ output "eDP-1" {
     position x=0 y=158
     focus-at-startup
     variable-refresh-rate
+
+    layout {
+        gaps 15
+        center-focused-column "never"
+        default-column-width { proportion 0.5; }
+        // Presets; 1.0 kept as Mod+R step for single-app focus on laptop.
+        preset-column-widths {
+            proportion 0.33333
+            proportion 0.5
+            proportion 0.66667
+            proportion 1.0
+        }
+        focus-ring {
+            off
+            width 2
+        }
+    }
 }
 
 // ARZOPA 27″ 2560×1440 — right of laptop (logical x = 1800)
+// gaps 24 @ scale 1 ≈ same physical gap as laptop 15 @ 1.6.
 output "HDMI-A-1" {
     mode "2560x1440@120.000"
     scale 1
     transform "normal"
     position x=1800 y=0
+
+    layout {
+        gaps 24
+        center-focused-column "never"
+        default-column-width { proportion 0.5; }
+        preset-column-widths {
+            proportion 0.33333
+            proportion 0.5
+            proportion 0.66667
+            proportion 1.0
+        }
+        focus-ring {
+            off
+            width 3
+        }
+    }
 }
 
 environment {

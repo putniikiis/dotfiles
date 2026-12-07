@@ -196,6 +196,24 @@ def render_kdl(outputs: list[dict], home: str, kb_layout: str, opts: dict) -> st
         lines.append(f"    position x={o['x']} y={o['y']}")
         if o.get("focus_at_startup"):
             lines.append("    focus-at-startup")
+        # Physical-ish gaps: ~24 px. Logical gaps ≈ 24 / scale.
+        gaps = max(8, int(round(24 / float(o["scale"]))))
+        lines.append("")
+        lines.append("    layout {")
+        lines.append(f"        gaps {gaps}")
+        lines.append('        center-focused-column "never"')
+        lines.append("        default-column-width { proportion 0.5; }")
+        lines.append("        preset-column-widths {")
+        lines.append("            proportion 0.33333")
+        lines.append("            proportion 0.5")
+        lines.append("            proportion 0.66667")
+        lines.append("            proportion 1.0")
+        lines.append("        }")
+        lines.append("        focus-ring {")
+        lines.append("            off")
+        lines.append("            width 2")
+        lines.append("        }")
+        lines.append("    }")
         lines.append("}")
         lines.append("")
 
@@ -218,16 +236,6 @@ def render_kdl(outputs: list[dict], home: str, kb_layout: str, opts: dict) -> st
         '    xcursor-theme "capitaine-cursors-light"',
         "    xcursor-size 24",
         "    hide-when-typing",
-        "}",
-        "",
-        "layout {",
-        "    gaps 10",
-        "    shadow {",
-        "        softness 16",
-        "        spread 3",
-        "        offset x=0 y=3",
-        '        color "#0007"',
-        "    }",
         "}",
         "",
     ]

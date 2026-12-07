@@ -1,7 +1,7 @@
 niri
 xwayland-satellite
 quickshell
-kitty
+alacritty
 fish
 starship
 fastfetch

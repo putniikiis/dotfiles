@@ -2,13 +2,13 @@
 
 # Niri Dots
 
-**Arch Linux** · [Niri](https://github.com/YaLTeR/niri) · [iNiR](https://github.com/snowarch/iNiR) · Kitty
+**Arch Linux** · [Niri](https://github.com/YaLTeR/niri) · [iNiR](https://github.com/snowarch/iNiR) · Alacritty
 
 Снапшот рабочего стола — один конфиг, без чужих waybar/minimal-стеков.
 
 [![Niri](https://img.shields.io/badge/Niri-26.04-5E9FD6?style=flat-square)](https://github.com/YaLTeR/niri)
 [![Shell](https://img.shields.io/badge/iNiR-2.30-8B5CF6?style=flat-square)](https://github.com/snowarch/iNiR)
-[![Terminal](https://img.shields.io/badge/Terminal-Kitty-714FDD?style=flat-square)](https://sw.kovidgoyal.net/kitty/)
+[![Terminal](https://img.shields.io/badge/Terminal-Alacritty-F46D01?style=flat-square)](https://alacritty.org/)
 [![Distro](https://img.shields.io/badge/Arch-Linux-1793D1?style=flat-square&logo=archlinux&logoColor=white)](https://archlinux.org/)
 
 Пример железа: **ноутбук eDP + внешний HDMI 27″** · `2880×1800@120` + `2560×1440@120`
@@ -110,7 +110,7 @@ Logical layout: laptop at `x=0`, external at `x=1800`.
 
 | Settings | Terminal |
 |:--------:|:--------:|
-| ![Settings](media/screenshots/05-settings-inir.png) | ![Kitty](media/screenshots/06-terminal-kitty.png) |
+| ![Settings](media/screenshots/05-settings-inir.png) | ![Terminal](media/screenshots/06-terminal-kitty.png) |
 | *iNiR settings overlay* | *Kitty + fish + fastfetch* |
 
 <p align="center">
@@ -150,7 +150,8 @@ Logical layout: laptop at `x=0`, external at `x=1800`.
 | `Mod+T` / `Mod+Return` | Terminal (Kitty via `inir terminal`) |
 | `Super+W` | Browser |
 | `Super+E` | Files (Nautilus) |
-| `Mod+Space` / `Mod+D` | iNiR Launchpad / overview |
+| `Mod+Space` | iNiR Launchpad / overview |
+| `Mod+Alt+C` | Clipboard history |
 | `Mod+Tab` / `Mod+O` | Niri overview |
 
 ### Shell & UI
@@ -207,7 +208,7 @@ dotfiles/
 ├── configs/
 │   ├── inir/config.json       # Launchpad, overlay settings, bar/dock
 │   ├── niri/config.d/         # binds, startup, 90-user-extra (+ .example)
-│   ├── kitty/ fish/ …         # terminal & shell
+│   ├── alacritty/ fish/ …     # terminal & shell
 │   └── angelos/               # legacy companion settings (optional)
 ├── quickshell/inir-plugins/   # host плагинов
 ├── systemd/                   # inir (+ cleanup-helpers) · inir-plugins

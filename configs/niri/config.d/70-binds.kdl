@@ -1,9 +1,10 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// 70 — Key bindings (iNiR shell)
+// 70 — Key bindings (Yettalor map + iNiR shell + window modes)
 // ─────────────────────────────────────────────────────────────────────────────
 // Mod = Super (Win). Primary chords:
-//   Win+Q close · Win+D launcher · Win+T terminal · Win+L lock
-//   Win+F maximize column · Win+Shift+F fullscreen · Win+V float
+//   Win+Q close · Win+Space launcher · Win+T terminal · Win+L lock
+//   Win+F fullscreen · Win+Shift+F maximize column · Win+M maximize edges
+//   Win+Shift+Space / Win+V float · Win+Z minimize (stash)
 //   Win+Ctrl+arrows move · Win+Shift+arrows focus monitor
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -26,7 +27,7 @@ binds {
 
     Mod+T { spawn "inir" "terminal"; }
     Mod+Return { spawn "inir" "terminal"; }
-    Mod+D repeat=false { spawn "inir" "overview" "toggle"; }
+    // Launchpad (iNiR overview) — Win+Space only (not Mod+D)
     Mod+Space repeat=false { spawn "inir" "overview" "toggle"; }
     Mod+L allow-when-locked=true { spawn "inir" "lock" "activate"; }
     Mod+Ctrl+Shift+L allow-when-locked=true { spawn "inir" "lock" "focus"; }
@@ -35,8 +36,8 @@ binds {
     Super+W { spawn "inir" "browser"; }
     Super+G { spawn "inir" "overlay" "toggle"; }
 
-    // Clipboard (was Mod+V in iNiR; Mod+V is floating in your map)
-    Mod+Alt+V { spawn "inir" "clipboard" "toggle"; }
+    // Clipboard (Mod+Alt+C; Mod+Alt+V stays float/tile focus)
+    Mod+Alt+C { spawn "inir" "clipboard" "toggle"; }
 
     Mod+Shift+S { spawn "inir" "region" "menu"; }
     Mod+Shift+X { spawn "inir" "region" "ocr"; }
@@ -58,13 +59,20 @@ binds {
     // Instant close — native niri, no confirmation dialog
     Mod+Q repeat=false { close-window; }
 
-    Mod+F { maximize-column; }
-    Mod+Shift+F { fullscreen-window; }
+    // Window modes: F=fullscreen, Shift+F=maximize column
+    Mod+F { fullscreen-window; }
+    Mod+Shift+F { maximize-column; }
     Mod+M { maximize-window-to-edges; }
     Mod+Ctrl+F { expand-column-to-available-width; }
 
+    // Mod+Shift+Space float; keep Mod+V as alias
+    Mod+Shift+Space { toggle-window-floating; }
     Mod+V { toggle-window-floating; }
     Mod+Shift+V { switch-focus-between-floating-and-tiling; }
+    Mod+Alt+V { switch-focus-between-floating-and-tiling; }
+
+    // Mod+Z minimize → iNiR stash workspace
+    Mod+Z repeat=false { spawn "inir" "minimize" "minimize"; }
 
     Mod+R { switch-preset-column-width; }
     Mod+Shift+R { switch-preset-column-width-back; }

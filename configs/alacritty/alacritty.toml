@@ -6,7 +6,7 @@ live_config_reload = true
 [window]
 decorations = "None"
 padding = { x = 10, y = 10 }
-opacity = 0.90
+opacity = 0.72
 
 [font]
 size = 9

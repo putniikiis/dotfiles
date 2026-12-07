@@ -8,7 +8,5 @@ spawn-at-startup "bash" "-c" "systemctl --user import-environment XDG_MENU_PREFI
 spawn-sh-at-startup "wl-paste --no-newline --type text --watch \"${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/inir/scripts/clipboard-store.py\" &"
 spawn-sh-at-startup "wl-paste --type image --watch \"${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/inir/scripts/clipboard-image-store.sh\" &"
 
-// 1 window → 100%, 2 → 50% each (also 3→⅓, 4→¼). Follows open/close/hotplug.
-spawn-sh-at-startup "python3 \"${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/inir/scripts/niri-adaptive-layout.py\""
-
-// iNiR shell is started by systemd user unit inir.service — do not spawn it here.
+// Desk: 1→100%, 2→50/50 on-screen, 3+→50% strip. Skips games/fullscreen.
+spawn-sh-at-startup "python3 \"${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/inir/scripts/niri-adaptive-layout.py\" &"

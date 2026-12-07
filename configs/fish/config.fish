@@ -6,7 +6,7 @@ if status is-interactive
     set -gx LC_ALL en_US.UTF-8
 
     # Defaults
-    set -gx TERMINAL kitty
+    set -gx TERMINAL alacritty
     set -gx EDITOR nvim
     set -gx VISUAL $EDITOR
     set -gx PAGER less

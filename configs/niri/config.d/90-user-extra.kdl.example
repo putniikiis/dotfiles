@@ -60,3 +60,41 @@ binds {
 switch-events {
     lid-close { spawn "bash" "-lc" "inir lock prepareSleep; /usr/bin/systemctl suspend -i"; }
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Per-output window layout (niri ≥ 25.11)
+// Match physical gaps across mixed DPI: logical_gaps ≈ target_physical / scale.
+// Example for laptop@1.6 + external@1.0 aiming ~24 physical px:
+//
+// output "eDP-1" {
+//     scale 1.6
+//     layout {
+//         gaps 15
+//         center-focused-column "never"
+//         default-column-width { proportion 0.5; }
+//         preset-column-widths {
+//             proportion 0.33333
+//             proportion 0.5
+//             proportion 0.66667
+//             proportion 1.0
+//         }
+//         // Keep off with focus-follows-mouse — avoids hover color flash.
+//         focus-ring { off; }
+//     }
+// }
+// output "HDMI-A-1" {
+//     scale 1
+//     layout {
+//         gaps 24
+//         center-focused-column "never"
+//         default-column-width { proportion 0.5; }
+//         preset-column-widths {
+//             proportion 0.33333
+//             proportion 0.5
+//             proportion 0.66667
+//             proportion 1.0
+//         }
+//         focus-ring { off; }
+//     }
+// }
+// ─────────────────────────────────────────────────────────────────────────────

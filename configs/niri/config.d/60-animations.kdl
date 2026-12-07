@@ -1,53 +1,96 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // 60 — Animations
-// Scroll-aside layout: view movement is crisp; windows ease in/out softly.
-// Springs stay overdamped (no bounce). Durations stay short.
+// Bayer dither open/close + soft springs for move/overview.
 // ─────────────────────────────────────────────────────────────────────────────
 
 animations {
-    // Workspace strip — quick settle when changing workspaces.
+    slowdown 1.0
+
     workspace-switch {
-        spring damping-ratio=0.95 stiffness=780 epsilon=0.0001
+        duration-ms 224
+        curve "cubic-bezier" 0.3 0 0.15 1
     }
 
-    // New window — soft ease-out, not sluggish.
     window-open {
-        duration-ms 200
-        curve "cubic-bezier" 0.22 1 0.36 1
+        duration-ms 120
+        curve "linear"
+        custom-shader r#"
+            float inir_bayer2(vec2 c) {
+                vec2 d = mod(c, 2.0);
+                return 2.0 * d.x + 3.0 * d.y - 4.0 * d.x * d.y;
+            }
+
+            float inir_bayer(vec2 c) {
+                return 16.0 * inir_bayer2(c) + 4.0 * inir_bayer2(floor(c / 2.0)) + inir_bayer2(floor(c / 4.0));
+            }
+
+            vec4 open_color(vec3 coords_geo, vec3 size_geo) {
+                if (coords_geo.x < 0.0 || coords_geo.x > 1.0 || coords_geo.y < 0.0 || coords_geo.y > 1.0)
+                    return vec4(0.0);
+                float p = niri_clamped_progress;
+                vec2 cell = floor(coords_geo.xy * size_geo.xy / 4.0);
+                float t = (inir_bayer(cell) + 0.5) / 64.0 * 0.85;
+                if (p < t)
+                    return vec4(0.0);
+                vec4 color = texture2D(niri_tex, (niri_geo_to_tex * coords_geo).st);
+                float fresh = 1.0 - clamp((p - t) / 0.1, 0.0, 1.0);
+                color.rgb = mix(color.rgb, vec3(0.529, 0.690, 0.702) * color.a, fresh * 0.7);
+                return color;
+            }
+        "#
     }
 
-    // Close — shorter, decisive.
     window-close {
-        duration-ms 140
-        curve "cubic-bezier" 0.4 0 1 1
+        duration-ms 160
+        curve "linear"
+        custom-shader r#"
+            float inir_bayer2(vec2 c) {
+                vec2 d = mod(c, 2.0);
+                return 2.0 * d.x + 3.0 * d.y - 4.0 * d.x * d.y;
+            }
+
+            float inir_bayer(vec2 c) {
+                return 16.0 * inir_bayer2(c) + 4.0 * inir_bayer2(floor(c / 2.0)) + inir_bayer2(floor(c / 4.0));
+            }
+
+            vec4 close_color(vec3 coords_geo, vec3 size_geo) {
+                if (coords_geo.x < 0.0 || coords_geo.x > 1.0 || coords_geo.y < 0.0 || coords_geo.y > 1.0)
+                    return vec4(0.0);
+                float p = niri_clamped_progress;
+                vec2 cell = floor(coords_geo.xy * size_geo.xy / 4.0);
+                float t = (inir_bayer(cell) + 0.5) / 64.0 * 0.9;
+                if (p > t)
+                    return vec4(0.0);
+                vec2 sample_geo = (cell + 0.5) * 4.0 / size_geo.xy;
+                vec4 color = texture2D(niri_tex, (niri_geo_to_tex * vec3(sample_geo, 1.0)).st);
+                return color * (1.0 - 0.3 * p);
+            }
+        "#
     }
 
-    // Second window → strip slides aside (most visible motion now).
     horizontal-view-movement {
-        spring damping-ratio=0.96 stiffness=980 epsilon=0.0001
+        spring damping-ratio=0.85 stiffness=600 epsilon=0.0001
     }
 
-    // Column/window drag between slots.
     window-movement {
-        spring damping-ratio=0.93 stiffness=760 epsilon=0.0001
+        spring damping-ratio=0.88 stiffness=620 epsilon=0.0001
     }
 
-    // Manual resize / maximize — responsive, still soft landing.
     window-resize {
-        spring damping-ratio=0.94 stiffness=880 epsilon=0.0001
+        spring damping-ratio=0.9 stiffness=700 epsilon=0.0001
     }
 
     config-notification-open-close {
-        spring damping-ratio=0.94 stiffness=720 epsilon=0.001
+        spring damping-ratio=0.7 stiffness=800 epsilon=0.001
     }
 
     screenshot-ui-open {
-        duration-ms 160
-        curve "ease-out-cubic"
+        duration-ms 260
+        curve "ease-out-quad"
     }
 
     overview-open-close {
-        spring damping-ratio=0.95 stiffness=820 epsilon=0.0001
+        spring damping-ratio=0.84 stiffness=620 epsilon=0.0001
     }
 
     recent-windows-close {

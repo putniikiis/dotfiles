@@ -287,10 +287,87 @@ def scrub(obj):
             scrub(i)
 
 scrub(data)
+
+# Desk defaults: Alacritty only, Launchpad on Win+Space.
+apps = data.setdefault("apps", {})
+if apps.get("terminal") != "alacritty":
+    apps["terminal"] = "alacritty"
+    state["changed"] = True
+for key in ("update", "network"):
+    val = apps.get(key)
+    if isinstance(val, str) and "kitty" in val:
+        apps[key] = val.replace("kitty", "alacritty")
+        state["changed"] = True
+terms = data.setdefault("appearance", {}).setdefault("wallpaperTheming", {}).setdefault("terminals", {})
+for name in ("kitty", "foot", "wezterm", "ghostty", "konsole"):
+    if terms.get(name) is not False:
+        terms[name] = False
+        state["changed"] = True
+if terms.get("alacritty") is not True:
+    terms["alacritty"] = True
+    state["changed"] = True
+dock = data.setdefault("dock", {})
+pinned = list(dock.get("pinnedApps") or [])
+new_pinned = ["Alacritty" if x in ("kitty", "foot", "ghostty") else x for x in pinned]
+seen = set()
+new_pinned = [x for x in new_pinned if not (x in seen or seen.add(x))]
+if "Alacritty" not in new_pinned:
+    new_pinned.insert(0, "Alacritty")
+if new_pinned != pinned:
+    dock["pinnedApps"] = new_pinned
+    state["changed"] = True
+
 if state["changed"]:
     path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
-    print("cleared missing wallpaper paths in inir config")
+    print("updated inir desk defaults (terminal/wallpaper paths)")
 PY
+  fi
+
+  # Launchpad on Mod+Space only; Alacritty TERMINAL; quiet focus-ring.
+  local binds="$XDG_CONFIG_HOME/niri/config.d/70-binds.kdl"
+  local envf="$XDG_CONFIG_HOME/niri/config.d/40-environment.kdl"
+  local layout="$XDG_CONFIG_HOME/niri/config.d/20-layout-and-overview.kdl"
+  if [[ -f "$binds" ]]; then
+    sed -i -E '/^[[:space:]]*Mod\+D[[:space:]].*"overview"[[:space:]]+"toggle"/d' "$binds"
+    if ! grep -qE 'Mod\+Space[[:space:]].*"overview"[[:space:]]+"toggle"' "$binds" 2>/dev/null; then
+      sed -i '/Mod+Return { spawn "inir" "terminal"; }/a\    // Launchpad — Win+Space only (not Mod+D)\n    Mod+Space repeat=false { spawn "inir" "overview" "toggle"; }' "$binds"
+    fi
+    sed -i 's/Win+D launcher/Win+Space launcher/g' "$binds"
+    log "binds: Launchpad on Mod+Space"
+  fi
+  if [[ -f "$envf" ]]; then
+    sed -i 's/TERMINAL "kitty"/TERMINAL "alacritty"/g; s/TERMINAL "foot"/TERMINAL "alacritty"/g' "$envf"
+  fi
+  if [[ -f "$layout" ]] && command -v python3 >/dev/null; then
+    python3 - "$layout" <<'PY'
+from pathlib import Path
+import re, sys
+path = Path(sys.argv[1])
+lines = path.read_text().splitlines(keepends=True)
+out, in_ring, changed = [], 0, False
+for line in lines:
+    if re.search(r'focus-ring\s*\{', line):
+        in_ring += line.count('{') - line.count('}')
+        out.append(line); continue
+    if in_ring > 0:
+        in_ring += line.count('{') - line.count('}')
+        if re.match(r'^\s*on\s*$', line):
+            line = re.sub(r'\bon\b', 'off', line, count=1); changed = True
+        out.append(line); continue
+    out.append(line)
+if changed:
+    path.write_text(''.join(out))
+PY
+  fi
+  mkdir -p "$XDG_CONFIG_HOME/environment.d"
+  printf 'TERMINAL=alacritty\n' > "$XDG_CONFIG_HOME/environment.d/terminal.conf"
+  local alacritty="$XDG_CONFIG_HOME/alacritty/alacritty.toml"
+  if [[ -f "$alacritty" ]]; then
+    if grep -qE '^opacity\s*=' "$alacritty" 2>/dev/null; then
+      sed -i -E 's/^opacity\s*=.*/opacity = 0.72/' "$alacritty"
+    elif grep -qE '^\[window\]' "$alacritty" 2>/dev/null; then
+      sed -i '/^\[window\]/a opacity = 0.72' "$alacritty"
+    fi
   fi
 }
 

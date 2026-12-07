@@ -55,7 +55,7 @@ video/x-theora+ogg=mpv.desktop;
 image/png=org.gnome.Loupe.desktop;
 
 [Default Applications]
-x-scheme-handler/terminal=kitty.desktop
+x-scheme-handler/terminal=Alacritty.desktop
 application/x-matroska=mpv.desktop;
 audio/aac=mpv.desktop;
 audio/mp4=mpv.desktop;

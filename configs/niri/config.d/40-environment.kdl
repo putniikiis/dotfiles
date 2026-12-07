@@ -9,7 +9,7 @@
 environment {
     // Tell apps which compositor is running (used by xdg-desktop-portal, etc.).
     XDG_CURRENT_DESKTOP "niri"
-    TERMINAL "kitty"
+    TERMINAL "alacritty"
 
     // Use Plasma's app-menu prefix so kbuildsycoca6 indexes .desktop files
     // and Dolphin/Nautilus "Open With" menus work correctly.
@@ -20,6 +20,9 @@ environment {
 
     // Let Electron apps (Chrome, VS Code, Discord) pick Wayland automatically.
     ELECTRON_OZONE_PLATFORM_HINT "auto"
+
+    // prefer-no-csd: ask Qt not to draw CSD chrome.
+    QT_WAYLAND_DISABLE_WINDOWDECORATION "1"
 
     // Silence noisy Quickshell D-Bus property logs.
     QT_LOGGING_RULES "quickshell.dbus.properties=false"
